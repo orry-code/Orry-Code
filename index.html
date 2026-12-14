@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ORRY CODE</title>
+  <meta name="description" content="Get super useful vibe coded open-sourced apps." />
+  <meta property="og:title" content="ORRY CODE" />
+  <meta property="og:description" content="Get super useful vibe coded open-sourced apps." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#F4F2E9" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./public/assets/OrryCode.png" />
+  <link rel="apple-touch-icon" href="./public/assets/OrryCode.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wdth,wght@87.5,300;87.5,500;87.5,700;87.5,800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F4F2E9;
+      --ink-primary: #111111;
+      --stroke-muted: #B8B5AA;
+      --placeholder-muted: #9C998E;
+      --shell-max: 480px;
+      --header-h: 196px;
+      --strip-step: clamp(58px, 9.2dvh, 78px);
+      --front-offset: calc(var(--strip-step) * 3);
+      --card-radius: 32px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variation-settings: "wdth" 87.5;
+      font-stretch: semi-condensed;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      caret-color: transparent;
+    }
+
+    /* Fixed Top Header & Search Bar */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--shell-max);
+      z-index: 40;
+      background-color: var(--bg-canvas);
+      padding: max(20px, env(safe-area-inset-top)) 18px 16px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(2.45rem, 10.6vw, 3rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.028em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .brand-subtext {
+      margin: 5px 0 0;
+      font-size: 16.5px;
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .search-pill {
+      margin-top: 20px;
+      height: 54px;
+      width: 100%;
+      border-radius: 9999px;
+      border: 1px solid var(--stroke-muted);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      padding: 4px 4px 4px 20px;
+      gap: 8px;
+      transition: border-color 160ms ease;
+    }
+
+    .search-pill:focus-within {
+      border-color: var(--ink-primary);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      font-family: inherit;
+      font-variation-settings: "wdth" 87.5;
+      font-stretch: semi-condensed;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--placeholder-muted);
+      opacity: 1;
+    }
+
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1px solid var(--stroke-muted);
+      background: transparent;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+    }
+
+    .search-btn:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .search-btn:active {
+      transform: scale(0.95);
+    }
+
+    .search-btn:focus-visible {
+      outline: 2px solid var(--ink-primary);
+      outline-offset: 2px;
+    }
+
+    /* Card Deck Stage */
+    .deck-stage {
+      position: fixed;
+      top: var(--header-h);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--shell-max);
+      bottom: 0;
+      z-index: 10;
+    }
+
+    /* Individual Stacked Folder Card */
+    .app-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      /* Extended past the bottom of the screen so tilting never reveals corner gaps */
+      height: calc(100dvh - var(--header-h) + 180px);
+      border-top-left-radius: var(--card-radius);
+      border-top-right-radius: var(--card-radius);
+      transform-origin: 50% 100%;
+      will-change: transform, opacity;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .app-card[data-role="rear"] {
+      cursor: pointer;
+    }
+
+    .app-card[data-role="front"] {
+      cursor: grab;
+    }
+
+    .app-card[data-role="front"].is-dragging {
+      cursor: grabbing;
+    }
+
+    .card-viewport {
+      width: 100%;
+      height: calc(100dvh - var(--header-h) - var(--front-offset));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 20px max(22px, env(safe-area-inset-bottom));
+    }
+
+    /* Top Header Strip */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-height: 50px;
+      flex-shrink: 0;
+    }
+
+    .card-icon-wrap {
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-icon-img {
+      width: 110%;
+      height: 110%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: clamp(28px, 7.6vw, 35px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Front Card Body */
+    .card-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      will-change: opacity;
+    }
+
+    .card-description {
+      margin: 0;
+      max-width: 32ch;
+      text-align: center;
+      font-size: clamp(16.5px, 4.3vw, 19px);
+      font-weight: 500;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+    }
+
+    /* Bottom Controls Row */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      flex-shrink: 0;
+      will-change: opacity;
+    }
+
+    /* Spring-Backed GitHub Slider Pill */
+    .github-slider {
+      flex: 1;
+      min-width: 0;
+      height: 74px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .slider-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background-color: #000000;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      cursor: grab;
+      border: none;
+      padding: 0;
+      will-change: transform;
+    }
+
+    .slider-thumb:active {
+      cursor: grabbing;
+    }
+
+    .slider-thumb:focus-visible {
+      outline: 2px solid #111111;
+      outline-offset: 2px;
+    }
+
+    .slider-label {
+      margin-left: 11px;
+      padding-right: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      color: #111111;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .slider-l1 {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+    }
+
+    .slider-l2 {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+    }
+
+    .slider-l3 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+    }
+
+    /* Share Circle Button */
+    .share-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      color: #000000;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .share-btn:active {
+      transform: scale(0.94);
+    }
+
+    .share-btn:focus-visible {
+      outline: 2px solid #111111;
+      outline-offset: 2px;
+    }
+
+    /* Empty Search State Card */
+    .empty-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: calc(100dvh - var(--header-h) + 120px);
+      border-top-left-radius: var(--card-radius);
+      border-top-right-radius: var(--card-radius);
+      background-color: #1C1C1C;
+      color: #FFFFFF;
+      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-card-inner {
+      height: calc(100dvh - var(--header-h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 28px 48px;
+      gap: 12px;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-sub {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 28ch;
+    }
+
+    .empty-clear-btn {
+      margin-top: 8px;
+      min-height: 46px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      border: none;
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: inherit;
+      font-variation-settings: "wdth" 87.5;
+      font-stretch: semi-condensed;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .empty-clear-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Center-Screen Action Circle & Full-Screen Expansion Overlay */
+    .action-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    .action-overlay.is-active {
+      opacity: 1;
+    }
+
+    .action-overlay.is-blocking {
+      pointer-events: auto;
+    }
+
+    .action-circle-bg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 176px;
+      height: 176px;
+      margin-top: -88px;
+      margin-left: -88px;
+      border-radius: 9999px;
+      transform: scale(0.72);
+      opacity: 0;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .action-overlay[data-mode="github"] .action-circle-bg {
+      background-color: #111111;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+
+    .action-overlay[data-mode="share"] .action-circle-bg {
+      background-color: #FFFFFF;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
+    }
+
+    .action-circle-label {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      text-align: center;
+      width: 140px;
+      opacity: 0;
+      will-change: opacity;
+      pointer-events: none;
+    }
+
+    .action-overlay[data-mode="github"] .action-circle-label {
+      color: #FFFFFF;
+    }
+
+    .action-overlay[data-mode="share"] .action-circle-label {
+      color: #111111;
+    }
+
+    /* Subtle Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      z-index: 120;
+      background-color: #111111;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast a {
+      color: #F5C249;
+      font-weight: 700;
+      margin-left: 8px;
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .search-btn,
+      .share-btn,
+      .toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header id="top-header" class="top-header">
+    <h1 class="brand-title" onclick="window.location.href='https://www.instagram.com/humans_are_stillll_aliveee';">ORRY CODE</h1>
+    <p class="brand-subtext">Get super useful vibe<br />coded open-sourced apps</p>
+    <div class="search-pill" role="search">
+      <input id="search-input" class="search-input" type="search" placeholder="Search an app..." autocomplete="off"
+        autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search an app" />
+      <button id="search-btn" class="search-btn" type="button" aria-label="Focus search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.2" />
+          <path d="m20 20-3.9-3.9" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="deck-stage" class="deck-stage" aria-live="polite"></main>
+
+  <div id="action-overlay" class="action-overlay" aria-hidden="true">
+    <div id="action-circle-bg" class="action-circle-bg"></div>
+    <div id="action-circle-label" class="action-circle-label"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // EMBEDDED APPS DATA — Add, edit, or reorder apps here
+      // =====================================================================
+      const APPS_DATA = [
+        {
+          id: 'syncwave',
+          name: 'SyncWave',
+          icon: './public/assets/SyncWave.png',
+          color: '#5B46F6',
+          description:
+            'Turns laptops and phones on the same Wi-Fi network into a zero-latency multi-room speaker array without cloud accounts or Bluetooth pairing.',
+          tags: ['audio', 'song', 'wifi', 'speaker', 'multiroom', 'sync', 'podcast', 'jam', 'sound', 'streaming', 'ytmusic', 'wave', 'syncwave', 'music sync', 'multi-speaker', 'multi-device', 'multi-room', 'multiroom audio', 'multiroom speaker', 'multiroom music', 'multiroom sound', 'music'],
+          releaseUrl: 'https://github.com/orry-code/SyncWave/releases/latest'
+          },
+
+          {
+          id: 'beamdeck',
+          name: 'BeamDeck',
+          icon: './public/assets/BeamDeck.png',
+          color: '#F5C249',
+          description:
+            'Turn your smart phone as a remote control for your laptop or desktop on the same Wi-Fi network. Control your music, videos, and presentations with ease.',
+          tags: ['remote', 'wireless', 'controller', 'mic', 'trackpad', 'keyboard', 'air', 'stream', 'media', 'arrow', 'mouse', 'tv', 'tv', 'projector', 'laptop', 'windows', 'mac', 'linux', 'beamdeck', 'beam deck', 'beam-deck', 'beamdeck remote', 'beamdeck controller', 'beamdeck app'],
+          releaseUrl: 'https://github.com/orry-code/BeamDeck/releases/latest'
+          },
+
+        ];
+
+    // =====================================================================
+    // DYNAMIC CONTRAST HELPER (WCAG Relative Luminance)
+    // =====================================================================
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '').trim();
+      const full =
+        clean.length === 3
+          ? clean
+            .split('')
+            .map(function (c) {
+              return c + c;
+            })
+            .join('')
+          : clean;
+      const num = parseInt(full, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function relativeLuminance(hex) {
+      const rgb = hexToRgb(hex);
+      const channels = [rgb.r, rgb.g, rgb.b].map(function (v) {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    }
+
+    function getContrastTextColor(bgHex) {
+      const L = relativeLuminance(bgHex);
+      const contrastWhite = 1.05 / (L + 0.05);
+      const contrastDark = (L + 0.05) / 0.0556; // #111111 luminance ~ 0.0056
+      return contrastWhite >= contrastDark ? '#FFFFFF' : '#111111';
+    }
+
+    // =====================================================================
+    // SEARCH & LIGHTWEIGHT TYPO TOLERANCE
+    // =====================================================================
+    function levenshteinBounded(a, b, maxDist) {
+      const la = a.length;
+      const lb = b.length;
+      if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+      let prev = new Array(lb + 1);
+      let curr = new Array(lb + 1);
+      for (let j = 0; j <= lb; j++) prev[j] = j;
+      for (let i = 1; i <= la; i++) {
+        curr[0] = i;
+        let rowMin = curr[0];
+        for (let j = 1; j <= lb; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+          if (curr[j] < rowMin) rowMin = curr[j];
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+        const tmp = prev;
+        prev = curr;
+        curr = tmp;
+      }
+      return prev[lb];
+    }
+
+    function tokenMatches(queryToken, haystackTokens, fullHaystack) {
+      if (fullHaystack.indexOf(queryToken) !== -1) return true;
+      if (queryToken.length < 3) return false;
+      const maxDist = queryToken.length >= 7 ? 2 : 1;
+      for (let i = 0; i < haystackTokens.length; i++) {
+        const word = haystackTokens[i];
+        if (word.indexOf(queryToken) !== -1) return true;
+        if (word.length >= 3 && levenshteinBounded(queryToken, word, maxDist) <= maxDist) {
+          return true;
+        }
+        if (queryToken.length >= 4 && word.length >= queryToken.length) {
+          const prefix = word.slice(0, queryToken.length);
+          if (levenshteinBounded(queryToken, prefix, 1) <= 1) return true;
+        }
+      }
+      return false;
+    }
+
+    function filterApps(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return APPS_DATA.slice();
+      const queryTokens = q.split(/\s+/).filter(Boolean);
+
+      return APPS_DATA.filter(function (app) {
+        const combined = [app.name, app.description].concat(app.tags || []).join(' ').toLowerCase();
+        const tokens = combined.split(/[^a-z0-9]+/).filter(Boolean);
+        for (let i = 0; i < queryTokens.length; i++) {
+          if (!tokenMatches(queryTokens[i], tokens, combined)) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    // =====================================================================
+    // SVG ICONS (GitHub Octocat & Curved Share Arrow)
+    // =====================================================================
+    const GITHUB_SVG =
+      '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+      '<path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.21 11.19.6.11.82-.26.82-.57 0-.28-.01-1.22-.02-2.21-3.34.71-4.04-1.39-4.04-1.39-.55-1.36-1.33-1.72-1.33-1.72-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.8 2.81 1.28 3.49.98.11-.76.42-1.28.76-1.57-2.66-.3-5.47-1.31-5.47-5.82 0-1.29.47-2.34 1.24-3.16-.12-.3-.54-1.5.12-3.12 0 0 1.01-.32 3.3 1.21a11.7 11.7 0 0 1 6 0c2.29-1.53 3.3-1.21 3.3-1.21.66 1.62.24 2.82.12 3.12.77.82 1.24 1.87 1.24 3.16 0 4.52-2.81 5.52-5.49 5.81.43.37.82 1.09.82 2.2 0 1.59-.01 2.87-.01 3.26 0 .32.22.69.83.57 4.76-1.56 8.2-5.98 8.2-11.19C24 5.78 18.63.5 12 .5Z"/>' +
+      '</svg>';
+
+    const SHARE_SVG =
+      '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+      '<path d="M14.2 5.4V2.9c0-.72.84-1.1 1.38-.63l6.88 5.95c.41.35.41.98 0 1.34l-6.88 5.95c-.54.47-1.38.09-1.38-.63v-2.55c-4.72 0-8.1 1.44-10.65 4.8-.34.45-1.05.16-.97-.4 1.03-6.64 5.05-10.75 11.62-11.33Z"/>' +
+      '</svg>';
+
+    // =====================================================================
+    // DOM REFERENCES & STATE
+    // =====================================================================
+    const topHeader = document.getElementById('top-header');
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const deckStage = document.getElementById('deck-stage');
+    const actionOverlay = document.getElementById('action-overlay');
+    const actionCircleBg = document.getElementById('action-circle-bg');
+    const actionCircleLabel = document.getElementById('action-circle-label');
+    const toastEl = document.getElementById('toast');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const state = {
+      query: '',
+      apps: APPS_DATA.slice(),
+      frontIndex: Math.min(3, APPS_DATA.length - 1),
+      isAnimating: false,
+      animFrame: null,
+      springFrame: null,
+      overlayFrame: null,
+      overlayActive: false,
+      overlayMode: null,
+      sliderX: 0,
+      sliderMax: 0,
+      toastTimer: null,
+      wheelAccum: 0,
+      wheelLockUntil: 0,
+      wheelResetTimer: null
+    };
+
+    // =====================================================================
+    // GEOMETRY HELPERS
+    // =====================================================================
+    function getStripStep() {
+      const vh = window.innerHeight || 800;
+      return Math.max(58, Math.min(78, vh * 0.092));
+    }
+
+    function getVisibleCount() {
+      return Math.min(4, state.apps.length);
+    }
+
+    function syncHeaderMetrics() {
+      const rect = topHeader.getBoundingClientRect();
+      const headerH = Math.round(rect.height);
+      const step = getStripStep();
+      const vis = Math.max(1, getVisibleCount());
+      const frontOffset = (vis - 1) * step;
+      document.documentElement.style.setProperty('--header-h', headerH + 'px');
+      document.documentElement.style.setProperty('--strip-step', step + 'px');
+      document.documentElement.style.setProperty('--front-offset', frontOffset + 'px');
+    }
+
+    function getDeckHeight() {
+      return Math.max(320, deckStage.getBoundingClientRect().height || window.innerHeight - 196);
+    }
+
+    function getVisibleApps(frontIdx) {
+      const count = getVisibleCount();
+      const total = state.apps.length;
+      const result = [];
+      for (let s = 0; s < count; s++) {
+        const offset = count - 1 - s;
+        const idx = (frontIdx - offset + total * 10) % total;
+        result.push({
+          slot: s,
+          appIndex: idx,
+          app: state.apps[idx]
+        });
+      }
+      return result;
+    }
+
+    // =====================================================================
+    // HAPTIC FEEDBACK, TOAST & ACTIONS (GITHUB REDIRECT / SHARE)
+    // =====================================================================
+    function triggerHaptic(pattern) {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(pattern);
+        } catch (_e) {
+          // Ignore in restricted contexts
+        }
+      }
+    }
+
+    function showToast(message, linkHref, linkLabel) {
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      toastEl.textContent = message;
+      if (linkHref && linkLabel) {
+        const a = document.createElement('a');
+        a.href = linkHref;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = linkLabel;
+        toastEl.appendChild(a);
+      }
+      toastEl.classList.add('is-visible');
+      state.toastTimer = setTimeout(function () {
+        toastEl.classList.remove('is-visible');
+      }, 2600);
+    }
+
+    function openExternalRelease(url) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function executeShare(app) {
+      const sharePayload = {
+        title: app.name + ' — ORRY CODE',
+        text: app.name + ': ' + app.description,
+        url: app.releaseUrl
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(sharePayload);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(app.releaseUrl);
+          showToast('Release link copied for ' + app.name);
+          return;
+        }
+      } catch (_e) {
+        // Fallback below
+      }
+      showToast('GitHub Release:', app.releaseUrl, 'Open');
+    }
+
+    // =====================================================================
+    // FULL-SCREEN CIRCLE TRANSITION & AUTO-RESET
+    // =====================================================================
+    function setOverlayProgress(mode, progress) {
+      const p = Math.max(0, Math.min(1, progress));
+      if (p <= 0.01) {
+        actionOverlay.classList.remove('is-active');
+        actionOverlay.setAttribute('aria-hidden', 'true');
+        actionCircleBg.style.opacity = '0';
+        actionCircleLabel.style.opacity = '0';
+        return;
+      }
+      actionOverlay.dataset.mode = mode;
+      actionOverlay.classList.add('is-active');
+      actionOverlay.setAttribute('aria-hidden', 'false');
+      actionCircleLabel.textContent = mode === 'github' ? 'Going to GitHub' : 'Sharing with friends';
+
+      const opacity = Math.min(1, Math.max(0, (p - 0.05) / 0.85));
+      const scale = 0.72 + 0.28 * p;
+      actionCircleBg.style.opacity = String(opacity);
+      actionCircleBg.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      actionCircleLabel.style.opacity = String(opacity);
+    }
+
+    function resetOverlayAndCard(immediate) {
+      if (state.overlayFrame) cancelAnimationFrame(state.overlayFrame);
+      state.overlayFrame = null;
+      state.overlayActive = false;
+      state.overlayMode = null;
+      actionOverlay.classList.remove('is-blocking');
+
+      resetSliderImmediate();
+
+      const frontCard = deckStage.querySelector('.app-card[data-role="front"]');
+      if (frontCard) {
+        const frontY = (getVisibleCount() - 1) * getStripStep();
+        frontCard.style.transform = 'translate3d(0px, ' + frontY + 'px, 0px) rotate(0deg)';
+      }
+
+      if (immediate || prefersReducedMotion.matches) {
+        setOverlayProgress('github', 0);
+        return;
+      }
+
+      const startOpacity = parseFloat(actionCircleBg.style.opacity || '1') || 1;
+      const startTime = performance.now();
+      const duration = 260;
+
+      function fadeOut(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const op = startOpacity * (1 - eased);
+        actionCircleBg.style.opacity = String(op);
+        actionCircleLabel.style.opacity = String(op);
+        if (t < 1) {
+          state.overlayFrame = requestAnimationFrame(fadeOut);
+        } else {
+          actionOverlay.classList.remove('is-active');
+          actionOverlay.setAttribute('aria-hidden', 'true');
+          actionCircleBg.style.transform = 'scale(0.72)';
+          state.overlayFrame = null;
+        }
+      }
+      state.overlayFrame = requestAnimationFrame(fadeOut);
+    }
+
+    function triggerFullScreenAction(mode, app, startScale) {
+      if (state.overlayActive) return;
+      state.overlayActive = true;
+      state.overlayMode = mode;
+
+      if (state.overlayFrame) cancelAnimationFrame(state.overlayFrame);
+
+      actionOverlay.dataset.mode = mode;
+      actionOverlay.classList.add('is-active', 'is-blocking');
+      actionOverlay.setAttribute('aria-hidden', 'false');
+      actionCircleLabel.textContent = mode === 'github' ? 'Going to GitHub' : 'Sharing with friends';
+      actionCircleLabel.style.opacity = '1';
+      actionCircleBg.style.opacity = '1';
+
+      const maxDim = Math.hypot(window.innerWidth, window.innerHeight);
+      const targetScale = Math.max(6, (maxDim / 176) * 1.18);
+      const initialScale = typeof startScale === 'number' ? startScale : 0.72;
+      const duration = prefersReducedMotion.matches ? 40 : 360;
+      const startTime = performance.now();
+
+      function expandStep(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const currentScale = initialScale + (targetScale - initialScale) * eased;
+        actionCircleBg.style.transform = 'scale(' + currentScale.toFixed(4) + ')';
+
+        if (t < 1) {
+          state.overlayFrame = requestAnimationFrame(expandStep);
+          return;
+        }
+
+        state.overlayFrame = null;
+        if (mode === 'github') {
+          openExternalRelease(app.releaseUrl);
+          // Safety reset in case tab stayed visible (e.g. popup blocked or desktop dual-window)
+          setTimeout(function () {
+            if (state.overlayActive && document.visibilityState === 'visible') {
+              resetOverlayAndCard(false);
+              showToast('Opened ' + app.name + ' release', app.releaseUrl, 'GitHub');
+            }
+          }, 1100);
+        } else {
+          executeShare(app).finally(function () {
+            setTimeout(function () {
+              if (state.overlayActive) {
+                resetOverlayAndCard(false);
+              }
+            }, 320);
+          });
+        }
+      }
+
+      state.overlayFrame = requestAnimationFrame(expandStep);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && state.overlayActive) {
+        resetOverlayAndCard(false);
+      }
+    });
+
+    window.addEventListener('pageshow', function () {
+      if (state.overlayActive) {
+        resetOverlayAndCard(true);
+      }
+    });
+
+    window.addEventListener('focus', function () {
+      if (state.overlayActive && state.overlayMode === 'github') {
+        setTimeout(function () {
+          if (state.overlayActive) resetOverlayAndCard(false);
+        }, 180);
+      }
+    });
+
+    // =====================================================================
+    // CARD DOM BUILDER & DECK RENDERER
+    // =====================================================================
+    function createCardElement(app, slot, visibleCount, step) {
+      const isFront = slot === visibleCount - 1;
+      const fg = getContrastTextColor(app.color);
+
+      const card = document.createElement('article');
+      card.className = 'app-card';
+      card.dataset.appId = app.id;
+      card.dataset.slot = String(slot);
+      card.dataset.role = isFront ? 'front' : 'rear';
+      card.style.backgroundColor = app.color;
+      card.style.color = fg;
+      card.style.zIndex = String(slot + 1);
+      card.style.transform = 'translate3d(0px, ' + slot * step + 'px, 0px) rotate(0deg)';
+      card.setAttribute('aria-label', app.name);
+
+      const viewport = document.createElement('div');
+      viewport.className = 'card-viewport';
+
+      // Header strip
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'card-icon-wrap';
+      const iconImg = document.createElement('img');
+      iconImg.className = 'card-icon-img';
+      iconImg.src = app.icon;
+      iconImg.alt = app.name + ' icon';
+      iconImg.draggable = false;
+      iconWrap.appendChild(iconImg);
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = app.name;
+
+      header.appendChild(iconWrap);
+      header.appendChild(title);
+      viewport.appendChild(header);
+
+      // Centered Description
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      body.style.opacity = isFront ? '1' : '0';
+      body.style.pointerEvents = isFront ? 'auto' : 'none';
+
+      const desc = document.createElement('p');
+      desc.className = 'card-description';
+      desc.textContent = app.description;
+      body.appendChild(desc);
+      viewport.appendChild(body);
+
+      // Bottom Action Row
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+      actions.style.opacity = isFront ? '1' : '0';
+      actions.style.pointerEvents = isFront ? 'auto' : 'none';
+
+      // GitHub Spring Slider Pill
+      const slider = document.createElement('div');
+      slider.className = 'github-slider';
+
+      const thumb = document.createElement('button');
+      thumb.type = 'button';
+      thumb.className = 'slider-thumb';
+      thumb.setAttribute('aria-label', 'Slide right to download ' + app.name + ' from GitHub');
+      thumb.innerHTML = GITHUB_SVG;
+
+      const label = document.createElement('div');
+      label.className = 'slider-label';
+      label.innerHTML =
+        '<span class="slider-l1">Slide right to</span>' +
+        '<span class="slider-l2">Download from</span>' +
+        '<span class="slider-l3">GitHub</span>';
+
+      slider.appendChild(thumb);
+      slider.appendChild(label);
+
+      // Circular Share Button
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'share-btn';
+      shareBtn.setAttribute('aria-label', 'Share ' + app.name);
+      shareBtn.innerHTML = SHARE_SVG;
+
+      actions.appendChild(slider);
+      actions.appendChild(shareBtn);
+      viewport.appendChild(actions);
+
+      card.appendChild(viewport);
+
+      // Wire interactions
+      wireCardInteractions(card, app, slot, isFront, thumb, slider, label, shareBtn);
+
+      return card;
+    }
+
+    function renderEmptyState() {
+      deckStage.innerHTML = '';
+      const card = document.createElement('div');
+      card.className = 'empty-card';
+
+      const inner = document.createElement('div');
+      inner.className = 'empty-card-inner';
+
+      const title = document.createElement('h2');
+      title.className = 'empty-title';
+      title.textContent = 'No matching apps';
+
+      const sub = document.createElement('p');
+      sub.className = 'empty-sub';
+      sub.textContent = 'Try another keyword or clear the search to browse all open-sourced apps.';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'empty-clear-btn';
+      btn.textContent = 'Show all apps';
+      btn.addEventListener('click', function () {
+        triggerHaptic(8);
+        searchInput.value = '';
+        handleSearchChange('');
+        searchInput.focus();
+      });
+
+      inner.appendChild(title);
+      inner.appendChild(sub);
+      inner.appendChild(btn);
+      card.appendChild(inner);
+      deckStage.appendChild(card);
+    }
+
+    function renderDeckStatic() {
+      syncHeaderMetrics();
+      if (state.apps.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      const step = getStripStep();
+      const vis = getVisibleCount();
+      const items = getVisibleApps(state.frontIndex);
+
+      deckStage.innerHTML = '';
+      for (let i = 0; i < items.length; i++) {
+        const el = createCardElement(items[i].app, items[i].slot, vis, step);
+        deckStage.appendChild(el);
+      }
+    }
+
+    // =====================================================================
+    // SYNCHRONIZED EQUAL-VELOCITY SCROLL STEPPING (rAF)
+    // =====================================================================
+    function stepDeck(deltaSteps) {
+      if (state.apps.length <= 1 || state.isAnimating || state.overlayActive) return;
+
+      const total = state.apps.length;
+      const vis = getVisibleCount();
+      const step = getStripStep();
+      const deckH = getDeckHeight();
+
+      // Normalize step count
+      const dir = deltaSteps > 0 ? 1 : -1;
+      const steps = Math.min(vis - 1 || 1, Math.abs(deltaSteps));
+      const oldFront = state.frontIndex;
+      const newFront = (oldFront + dir * steps + total * 10) % total;
+
+      if (prefersReducedMotion.matches) {
+        triggerHaptic(10);
+        state.frontIndex = newFront;
+        renderDeckStatic();
+        return;
+      }
+
+      triggerHaptic(10);
+      state.isAnimating = true;
+      const oldItems = getVisibleApps(oldFront);
+      const newItems = getVisibleApps(newFront);
+
+      // Map existing card elements by their current slot
+      const existingBySlot = new Map();
+      deckStage.querySelectorAll('.app-card').forEach(function (el) {
+        existingBySlot.set(Number(el.dataset.slot), el);
+      });
+
+      const animatedNodes = [];
+      const exitYBottom = deckH + 40;
+
+      if (dir > 0) {
+        // Forward (Wheel Down / Swipe Up):
+        // Top `steps` back cards stay in place and fade out smoothly (no lifting into header);
+        // remaining cards shift up; new front card(s) slide in from bottom
+        for (let i = 0; i < oldItems.length; i++) {
+          const item = oldItems[i];
+          const el = existingBySlot.get(item.slot);
+          if (!el) continue;
+
+          if (item.slot < steps) {
+            el.style.zIndex = '0';
+            animatedNodes.push({
+              el: el,
+              fromY: item.slot * step,
+              toY: item.slot * step,
+              fromCardOp: 1,
+              toCardOp: 0,
+              fromBodyOp: item.slot === vis - 1 ? 1 : 0,
+              toBodyOp: 0,
+              removeAtEnd: true
+            });
+          } else {
+            const newSlot = item.slot - steps;
+            el.style.zIndex = String(newSlot + 2);
+            animatedNodes.push({
+              el: el,
+              fromY: item.slot * step,
+              toY: newSlot * step,
+              fromCardOp: 1,
+              toCardOp: 1,
+              fromBodyOp: item.slot === vis - 1 ? 1 : 0,
+              toBodyOp: newSlot === vis - 1 ? 1 : 0,
+              removeAtEnd: false
+            });
+          }
+        }
+
+        for (let j = vis - steps; j < vis; j++) {
+          const nItem = newItems[j];
+          const entryOrder = j - (vis - steps);
+          const el = createCardElement(nItem.app, nItem.slot, vis, step);
+          el.style.zIndex = String(nItem.slot + 2);
+          deckStage.appendChild(el);
+          animatedNodes.push({
+            el: el,
+            fromY: exitYBottom + entryOrder * step,
+            toY: nItem.slot * step,
+            fromCardOp: 1,
+            toCardOp: 1,
+            fromBodyOp: nItem.slot === vis - 1 ? 1 : 0,
+            toBodyOp: nItem.slot === vis - 1 ? 1 : 0,
+            removeAtEnd: false
+          });
+        }
+      } else {
+        // Backward (Wheel Up / Swipe Down / Header Tap):
+        // Front `steps` cards slide down out of view; rear cards shift down;
+        // new top back card(s) fade in smoothly in place (no hard border under header)
+        for (let i = 0; i < oldItems.length; i++) {
+          const item = oldItems[i];
+          const el = existingBySlot.get(item.slot);
+          if (!el) continue;
+
+          if (item.slot >= vis - steps) {
+            const exitOrder = item.slot - (vis - steps);
+            el.style.zIndex = String(vis + 4 + exitOrder);
+            animatedNodes.push({
+              el: el,
+              fromY: item.slot * step,
+              toY: exitYBottom + exitOrder * step,
+              fromCardOp: 1,
+              toCardOp: 1,
+              fromBodyOp: item.slot === vis - 1 ? 1 : 0,
+              toBodyOp: item.slot === vis - 1 ? 1 : 0,
+              removeAtEnd: true
+            });
+          } else {
+            const newSlot = item.slot + steps;
+            el.style.zIndex = String(newSlot + 1);
+            animatedNodes.push({
+              el: el,
+              fromY: item.slot * step,
+              toY: newSlot * step,
+              fromCardOp: 1,
+              toCardOp: 1,
+              fromBodyOp: item.slot === vis - 1 ? 1 : 0,
+              toBodyOp: newSlot === vis - 1 ? 1 : 0,
+              removeAtEnd: false
+            });
+          }
+        }
+
+        for (let j = 0; j < steps; j++) {
+          const nItem = newItems[j];
+          const el = createCardElement(nItem.app, nItem.slot, vis, step);
+          el.style.zIndex = String(nItem.slot + 1);
+          el.style.opacity = '0';
+          deckStage.appendChild(el);
+          animatedNodes.push({
+            el: el,
+            fromY: nItem.slot * step,
+            toY: nItem.slot * step,
+            fromCardOp: 0,
+            toCardOp: 1,
+            fromBodyOp: 0,
+            toBodyOp: nItem.slot === vis - 1 ? 1 : 0,
+            removeAtEnd: false
+          });
+        }
+      }
+
+      // Account for any initial vertical drag offset on the front card
+      const frontCard = existingBySlot.get(vis - 1);
+      if (frontCard && frontCard.dataset.dragOffsetY) {
+        const dragY = parseFloat(frontCard.dataset.dragOffsetY) || 0;
+        for (let k = 0; k < animatedNodes.length; k++) {
+          if (animatedNodes[k].el === frontCard) {
+            animatedNodes[k].fromY += dragY;
+          }
+        }
+        delete frontCard.dataset.dragOffsetY;
+      }
+
+      const duration = 360;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Smooth cubic-out curve synchronized across every card in the deck
+        const eased = 1 - Math.pow(1 - t, 3);
+
+        for (let i = 0; i < animatedNodes.length; i++) {
+          const node = animatedNodes[i];
+          const curY = node.fromY + (node.toY - node.fromY) * eased;
+          node.el.style.transform = 'translate3d(0px, ' + curY.toFixed(2) + 'px, 0px) rotate(0deg)';
+
+          if (node.fromCardOp !== node.toCardOp) {
+            const cardOp = node.fromCardOp + (node.toCardOp - node.fromCardOp) * eased;
+            node.el.style.opacity = cardOp.toFixed(3);
+          }
+
+          const bodyOp = node.fromBodyOp + (node.toBodyOp - node.fromBodyOp) * eased;
+          const bodyEl = node.el.querySelector('.card-body');
+          const actionsEl = node.el.querySelector('.card-actions');
+          if (bodyEl) bodyEl.style.opacity = bodyOp.toFixed(3);
+          if (actionsEl) actionsEl.style.opacity = bodyOp.toFixed(3);
+        }
+
+        if (t < 1) {
+          state.animFrame = requestAnimationFrame(tick);
+        } else {
+          state.animFrame = null;
+          state.frontIndex = newFront;
+          state.isAnimating = false;
+          renderDeckStatic();
+        }
+      }
+
+      state.animFrame = requestAnimationFrame(tick);
+    }
+
+    // =====================================================================
+    // SPRING-BACK SLIDER & CARD TILT GESTURES
+    // =====================================================================
+    function resetSliderImmediate() {
+      state.sliderX = 0;
+      const thumb = deckStage.querySelector('.app-card[data-role="front"] .slider-thumb');
+      const label = deckStage.querySelector('.app-card[data-role="front"] .slider-label');
+      if (thumb) thumb.style.transform = 'translate3d(0px, 0px, 0px)';
+      if (label) label.style.opacity = '1';
+    }
+
+    function springBackSlider(thumb, label, fromX, maxTravel) {
+      if (state.springFrame) cancelAnimationFrame(state.springFrame);
+      let pos = fromX;
+      let vel = 0;
+      const stiffness = 340;
+      const damping = 24;
+      let lastTime = performance.now();
+
+      function stepSpring(now) {
+        const dt = Math.min(0.032, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const force = -stiffness * pos;
+        const accel = force - damping * vel;
+        vel += accel * dt;
+        pos += vel * dt;
+
+        if (Math.abs(pos) < 0.4 && Math.abs(vel) < 4) {
+          pos = 0;
+          thumb.style.transform = 'translate3d(0px, 0px, 0px)';
+          label.style.opacity = '1';
+          state.sliderX = 0;
+          state.springFrame = null;
+          return;
+        }
+
+        const clamped = Math.max(0, pos);
+        const progress = maxTravel > 0 ? Math.min(1, clamped / maxTravel) : 0;
+        thumb.style.transform = 'translate3d(' + clamped.toFixed(2) + 'px, 0px, 0px)';
+        label.style.opacity = String(Math.max(0, 1 - progress * 1.45));
+        state.sliderX = clamped;
+        state.springFrame = requestAnimationFrame(stepSpring);
+      }
+
+      state.springFrame = requestAnimationFrame(stepSpring);
+    }
+
+    function springBackCardTilt(card, frontY, startDx, startMode) {
+      if (state.springFrame) cancelAnimationFrame(state.springFrame);
+      let pos = startDx;
+      let vel = 0;
+      const stiffness = 310;
+      const damping = 24;
+      const threshold = Math.min(125, Math.max(88, window.innerWidth * 0.28));
+      let lastTime = performance.now();
+
+      function stepSpring(now) {
+        const dt = Math.min(0.032, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const force = -stiffness * pos;
+        const accel = force - damping * vel;
+        vel += accel * dt;
+        pos += vel * dt;
+
+        if (Math.abs(pos) < 0.5 && Math.abs(vel) < 6) {
+          card.style.transform = 'translate3d(0px, ' + frontY + 'px, 0px) rotate(0deg)';
+          setOverlayProgress(startMode || 'github', 0);
+          state.springFrame = null;
+          return;
+        }
+
+        const rotateDeg = Math.max(-16, Math.min(16, pos * 0.085));
+        const shiftX = pos * 0.22;
+        card.style.transform =
+          'translate3d(' + shiftX.toFixed(2) + 'px, ' + frontY + 'px, 0px) rotate(' + rotateDeg.toFixed(2) + 'deg)';
+
+        const p = Math.min(1, Math.abs(pos) / threshold);
+        setOverlayProgress(pos >= 0 ? 'github' : 'share', p);
+        state.springFrame = requestAnimationFrame(stepSpring);
+      }
+
+      state.springFrame = requestAnimationFrame(stepSpring);
+    }
+
+    function springBackVerticalDrag(card, frontY, startDy) {
+      if (state.springFrame) cancelAnimationFrame(state.springFrame);
+      let pos = startDy;
+      let vel = 0;
+      const stiffness = 340;
+      const damping = 26;
+      let lastTime = performance.now();
+
+      function stepSpring(now) {
+        const dt = Math.min(0.032, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const force = -stiffness * pos;
+        const accel = force - damping * vel;
+        vel += accel * dt;
+        pos += vel * dt;
+
+        if (Math.abs(pos) < 0.4 && Math.abs(vel) < 5) {
+          card.style.transform = 'translate3d(0px, ' + frontY + 'px, 0px) rotate(0deg)';
+          delete card.dataset.dragOffsetY;
+          state.springFrame = null;
+          return;
+        }
+
+        card.style.transform = 'translate3d(0px, ' + (frontY + pos).toFixed(2) + 'px, 0px) rotate(0deg)';
+        state.springFrame = requestAnimationFrame(stepSpring);
+      }
+
+      state.springFrame = requestAnimationFrame(stepSpring);
+    }
+
+    function wireCardInteractions(card, app, slot, isFront, thumb, slider, label, shareBtn) {
+      if (!isFront) {
+        // Tapping any of the top 3 visible card headers brings that card to the front
+        card.addEventListener('click', function () {
+          if (state.isAnimating || state.overlayActive) return;
+          const vis = getVisibleCount();
+          const stepsBack = vis - 1 - slot;
+          if (stepsBack > 0) {
+            stepDeck(-stepsBack);
+          }
+        });
+        return;
+      }
+
+      // Share Button Click
+      shareBtn.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+      });
+      shareBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (state.overlayActive) return;
+        triggerHaptic(8);
+        executeShare(app);
+      });
+
+      // GitHub Slider Pill Drag
+      slider.addEventListener('pointerdown', function (e) {
+        if (state.isAnimating || state.overlayActive) return;
+        e.stopPropagation();
+        if (state.springFrame) cancelAnimationFrame(state.springFrame);
+
+        const sliderRect = slider.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
+        const maxTravel = Math.max(40, sliderRect.width - thumbRect.width - 12);
+        const startClientX = e.clientX;
+        const startOffset = state.sliderX || 0;
+        let moved = false;
+        let crossedThreshold = false;
+
+        triggerHaptic(6);
+        slider.setPointerCapture(e.pointerId);
+
+        function onSliderMove(ev) {
+          const dx = ev.clientX - startClientX;
+          if (Math.abs(dx) > 3) moved = true;
+          const clamped = Math.max(0, Math.min(maxTravel, startOffset + dx));
+          const progress = clamped / maxTravel;
+          if (progress >= 0.72 && !crossedThreshold) {
+            crossedThreshold = true;
+            triggerHaptic(14);
+          } else if (progress < 0.72 && crossedThreshold) {
+            crossedThreshold = false;
+          }
+          state.sliderX = clamped;
+          thumb.style.transform = 'translate3d(' + clamped.toFixed(2) + 'px, 0px, 0px)';
+          label.style.opacity = String(Math.max(0, 1 - progress * 1.45));
+        }
+
+        function onSliderEnd(ev) {
+          slider.removeEventListener('pointermove', onSliderMove);
+          slider.removeEventListener('pointerup', onSliderEnd);
+          slider.removeEventListener('pointercancel', onSliderEnd);
+          if (slider.hasPointerCapture(ev.pointerId)) {
+            slider.releasePointerCapture(ev.pointerId);
+          }
+
+          const progress = state.sliderX / maxTravel;
+          if (progress >= 0.72) {
+            triggerHaptic([14, 24, 18]);
+            thumb.style.transform = 'translate3d(' + maxTravel.toFixed(2) + 'px, 0px, 0px)';
+            label.style.opacity = '0';
+            triggerFullScreenAction('github', app, 0.76);
+          } else if (!moved) {
+            // Gentle tactile nudge hint if user taps instead of sliding
+            springBackSlider(thumb, label, Math.min(18, maxTravel * 0.12), maxTravel);
+          } else {
+            springBackSlider(thumb, label, state.sliderX, maxTravel);
+          }
+        }
+
+        slider.addEventListener('pointermove', onSliderMove);
+        slider.addEventListener('pointerup', onSliderEnd);
+        slider.addEventListener('pointercancel', onSliderEnd);
+      });
+
+      // Keyboard support on GitHub thumb for accessibility
+      thumb.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerHaptic([14, 24, 18]);
+          triggerFullScreenAction('github', app, 0.76);
+        }
+      });
+
+      // Front Card Gesture Handling (Horizontal Bottom-Pivot Tilt vs Vertical Scroll Step)
+      card.addEventListener('pointerdown', function (e) {
+        if (state.isAnimating || state.overlayActive) return;
+        if (e.target.closest('.github-slider') || e.target.closest('.share-btn')) return;
+        if (state.springFrame) cancelAnimationFrame(state.springFrame);
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startTime = performance.now();
+        const frontY = (getVisibleCount() - 1) * getStripStep();
+        const tiltThreshold = Math.min(125, Math.max(88, window.innerWidth * 0.28));
+
+        let gestureMode = null; // 'tilt' | 'scroll'
+        let lastDx = 0;
+        let lastDy = 0;
+        let crossedTiltThreshold = false;
+
+        card.classList.add('is-dragging');
+        card.setPointerCapture(e.pointerId);
+
+        function onCardMove(ev) {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          lastDx = dx;
+          lastDy = dy;
+
+          if (!gestureMode) {
+            if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+            gestureMode = Math.abs(dx) >= Math.abs(dy) ? 'tilt' : 'scroll';
+          }
+
+          if (gestureMode === 'tilt') {
+            const rotateDeg = Math.max(-16, Math.min(16, dx * 0.085));
+            const shiftX = dx * 0.22;
+            card.style.transform =
+              'translate3d(' +
+              shiftX.toFixed(2) +
+              'px, ' +
+              frontY +
+              'px, 0px) rotate(' +
+              rotateDeg.toFixed(2) +
+              'deg)';
+
+            const absDx = Math.abs(dx);
+            if (absDx >= tiltThreshold && !crossedTiltThreshold) {
+              crossedTiltThreshold = true;
+              triggerHaptic(14);
+            } else if (absDx < tiltThreshold && crossedTiltThreshold) {
+              crossedTiltThreshold = false;
+            }
+
+            const p = Math.min(1, absDx / tiltThreshold);
+            setOverlayProgress(dx >= 0 ? 'github' : 'share', p);
+          } else if (gestureMode === 'scroll' && state.apps.length > 1) {
+            // Subtle tactile vertical resistance before snap
+            const dampY = dy * 0.36;
+            card.dataset.dragOffsetY = String(dampY);
+            card.style.transform = 'translate3d(0px, ' + (frontY + dampY).toFixed(2) + 'px, 0px) rotate(0deg)';
+          }
+        }
+
+        function onCardEnd(ev) {
+          card.classList.remove('is-dragging');
+          card.removeEventListener('pointermove', onCardMove);
+          card.removeEventListener('pointerup', onCardEnd);
+          card.removeEventListener('pointercancel', onCardEnd);
+          if (card.hasPointerCapture(ev.pointerId)) {
+            card.releasePointerCapture(ev.pointerId);
+          }
+
+          if (gestureMode === 'tilt') {
+            const mode = lastDx >= 0 ? 'github' : 'share';
+            if (Math.abs(lastDx) >= tiltThreshold) {
+              triggerHaptic([14, 24, 18]);
+              triggerFullScreenAction(mode, app, 1.0);
+            } else {
+              springBackCardTilt(card, frontY, lastDx, mode);
+            }
+          } else if (gestureMode === 'scroll' && state.apps.length > 1) {
+            const elapsed = Math.max(16, performance.now() - startTime);
+            const velocityY = Math.abs(lastDy) / elapsed;
+            if (Math.abs(lastDy) >= 44 || (Math.abs(lastDy) >= 20 && velocityY >= 0.35)) {
+              // Swipe Up (lastDy < 0) -> bring next card up (+1)
+              // Swipe Down (lastDy > 0) -> slide front card down (-1)
+              stepDeck(lastDy < 0 ? 1 : -1);
+            } else {
+              const dragY = parseFloat(card.dataset.dragOffsetY || '0') || 0;
+              springBackVerticalDrag(card, frontY, dragY);
+            }
+          }
+        }
+
+        card.addEventListener('pointermove', onCardMove);
+        card.addEventListener('pointerup', onCardEnd);
+        card.addEventListener('pointercancel', onCardEnd);
+      });
+    }
+
+    // =====================================================================
+    // MOUSE WHEEL & KEYBOARD NAVIGATION
+    // =====================================================================
+    window.addEventListener(
+      'wheel',
+      function (e) {
+        if (state.apps.length <= 1 || state.overlayActive) return;
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        e.preventDefault();
+
+        const now = performance.now();
+        if (now < state.wheelLockUntil || state.isAnimating) return;
+
+        state.wheelAccum += e.deltaY;
+        if (state.wheelResetTimer) clearTimeout(state.wheelResetTimer);
+        state.wheelResetTimer = setTimeout(function () {
+          state.wheelAccum = 0;
+        }, 140);
+
+        if (Math.abs(state.wheelAccum) >= 34) {
+          const dir = state.wheelAccum > 0 ? 1 : -1;
+          state.wheelAccum = 0;
+          state.wheelLockUntil = now + 390;
+          stepDeck(dir);
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('keydown', function (e) {
+      if (state.overlayActive) return;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (e.key === 'Escape') {
+        if (state.query) {
+          searchInput.value = '';
+          handleSearchChange('');
+        }
+        searchInput.blur();
+        return;
+      }
+      if (activeTag === 'INPUT') return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        stepDeck(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        stepDeck(-1);
+      }
+    });
+
+    // =====================================================================
+    // SEARCH INPUT WIRING
+    // =====================================================================
+    function handleSearchChange(value) {
+      if (state.animFrame) {
+        cancelAnimationFrame(state.animFrame);
+        state.animFrame = null;
+        state.isAnimating = false;
+      }
+      state.query = value;
+      state.apps = filterApps(value);
+      state.frontIndex = state.apps.length > 0 ? Math.min(3, state.apps.length - 1) : 0;
+      renderDeckStatic();
+    }
+
+    searchInput.addEventListener('input', function (e) {
+      handleSearchChange(e.target.value);
+    });
+
+    searchBtn.addEventListener('click', function () {
+      triggerHaptic(8);
+      searchInput.focus();
+      handleSearchChange(searchInput.value);
+    });
+
+    // =====================================================================
+    // INITIALIZE & RESPONSIVE RESIZE SYNC
+    // =====================================================================
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(function () {
+        if (!state.isAnimating) renderDeckStatic();
+      });
+      ro.observe(topHeader);
+    }
+
+    window.addEventListener('resize', function () {
+      if (!state.isAnimating) renderDeckStatic();
+    });
+
+    renderDeckStatic();
+      }) ();
+  </script>
+</body>
+
+</html>

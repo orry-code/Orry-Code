@@ -1,0 +1,6 @@
+{
+  "name": "ORRY CODE",
+  "description": "Get super useful vibe coded open-sourced apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
