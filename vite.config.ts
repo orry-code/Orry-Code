@@ -43,6 +43,3 @@ export default defineConfig(() => {
     },
   };
 });
-```[cite: 5]
-
-Paste this directly into `vite.config.ts` using the edit button on GitHub and commit the change to `main`[cite: 5].
